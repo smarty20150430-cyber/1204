@@ -11,6 +11,8 @@ GitHub에 올린 파일을 Netlify가 자동으로 배포하고, 저장 기능(�
 | config.js | 제출·조회 주소 (/api/submit, /api/results) — 고칠 필요 없음 |
 | netlify/functions/submit.mjs | 학생 제출을 저장하는 서버 함수 |
 | netlify/functions/results.mjs | 관리자 키로 제출을 조회하는 서버 함수 |
+| netlify/functions/draft.mjs | 학번+비밀번호로 임시 저장·불러오기 |
+| netlify/functions/pins.mjs | 학생 비밀번호(난수 3자리) 만들기·관리 (관리자 전용) |
 | netlify.toml, package.json | Netlify 배포 설정 |
 
 ## 처음 설정 (한 번만)
@@ -21,7 +23,8 @@ GitHub에 올린 파일을 Netlify가 자동으로 배포하고, 저장 기능(�
    - 새로 만들려면: Add new site → Import an existing project → GitHub → 저장소 선택
    - 빌드 설정은 비워 두고(Build command 없음, Publish directory `.`) Deploy
 4. **관리자 키 설정**: Site configuration → Environment variables → Add a variable → Key `ADMIN_KEY`, Value 선생님만 아는 비밀번호 → 저장 후 Deploys → **Trigger deploy**
-5. **확인**: 학생 사이트에서 이름을 넣고 ‘선생님께 제출’ → `사이트주소/admin.html` 에서 관리자 키 입력 → 불러오기
+5. **학생 비밀번호 만들기**: `사이트주소/admin.html` → 관리자 키 → ‘학생 비밀번호 관리’에서 학번 범위로 만들고 인쇄해 나눠 주기
+6. **확인**: 학생 사이트에서 학번·이름·비밀번호를 넣고 ‘선생님께 제출’ → `사이트주소/admin.html` 에서 관리자 키 입력 → 불러오기
 
 ## 이후 수정
 - GitHub 저장소에서 파일을 고치거나 새로 올리면 Netlify가 1~2분 안에 자동으로 다시 배포합니다.

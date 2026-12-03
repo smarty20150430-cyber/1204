@@ -56,7 +56,10 @@ main{max-width:980px;margin:0 auto;padding:26px max(4vw,16px) 70px}
 .blank .bl *{visibility:hidden}
 .blank .bl.show{color:inherit;background:var(--hiT)}.blank .bl.show *{visibility:visible}
 .list{display:grid;gap:16px}
-.sheetbtn{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:999px;background:#fff;color:#11804a;font:800 16px "Gothic A1","Noto Sans KR",sans-serif;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}.sheetbtn:hover{filter:brightness(.97)}.padtopbtn{margin-left:0;background:#ffe36e;color:#1a2a6e;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font:800 16px "Gothic A1","Noto Sans KR",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.18)}.padtopbtn:hover{filter:brightness(1.05)}.padtopbtn[aria-expanded=true]{background:#fff}
+.note h3{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.secb{margin-left:auto;display:inline-flex;gap:6px}.secb button{font:500 13px "Noto Sans KR",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;min-height:32px;cursor:pointer}.secb button:hover{border-color:var(--blue)}.note h3.sc .secb button{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.5);color:#fff}
+input.fill.ok{border-bottom-color:var(--ok);background:light-dark(#d9f3e5,#16402b)}input.fill.rv{border-bottom-color:var(--warn,#a8670a);background:light-dark(#fff0d6,#3d2c0b)}input.fill.need{outline:2px dashed var(--bad);outline-offset:1px}
+.ansv{display:inline-block;font-style:normal;font-size:.92em;margin:0 4px;padding:0 6px;border-radius:5px;background:light-dark(#fff0d6,#3d2c0b);color:light-dark(#7a4b05,#f2c27a)}.ansv::before{content:'정답 ';font-size:11px;opacity:.75}.warnmsg{color:var(--bad);font-weight:700}
+.sheetbtn{margin-left:auto;display:inline-flex;align-items:center;min-height:44px;padding:10px 16px;border-radius:999px;background:#fff;color:#11804a;font:800 16px "Gothic A1","Noto Sans KR",sans-serif;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}.sheetbtn:hover{filter:brightness(.97)}.padtopbtn{margin-left:auto;background:#ffe36e;color:#1a2a6e;border:0;border-radius:999px;padding:10px 18px;min-height:44px;font:800 16px "Gothic A1","Noto Sans KR",sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.18)}.padtopbtn:hover{filter:brightness(1.05)}.padtopbtn[aria-expanded=true]{background:#fff}
 .pgrip{position:absolute;left:-9px;top:0;bottom:0;width:18px;cursor:ew-resize;touch-action:none;display:grid;place-items:center;z-index:2}.pgrip span{width:6px;height:56px;border-radius:4px;background:var(--blue);opacity:.75}.pgrip:hover span{opacity:1}
 body.padrs{user-select:none;cursor:ew-resize}.psz .pbtn{min-height:32px;padding:4px 8px;font-size:13px}
 @media(max-width:700px){.sheetbtn{margin-left:0}.pgrip{left:0;right:0;top:-9px;bottom:auto;width:auto;height:22px;cursor:ns-resize}.pgrip span{width:60px;height:6px}body.padrs{cursor:ns-resize}.padtopbtn{margin-left:0}.padtop{flex-wrap:wrap}}
@@ -119,7 +122,7 @@ input.fill{font:inherit;font-size:15px;max-width:100%;padding:2px 8px;margin:2px
 </head>
 <body>
 <header class="top"><div class="in">
- <div class="brand"><h1>공통수학2 <mark>명제·함수</mark> 복습</h1><a class="sheetbtn" href="https://docs.google.com/spreadsheets/d/1e1rqRQPUn2HiQyWfYk0HGLS-lv-jkdplg8YfdZJMCPE/edit?usp=sharing" target="_blank" rel="noopener">구글시트 열기 ↗</a><button type="button" id="padTop" class="padtopbtn" aria-expanded="false">✎ 연습장 열기</button><div class="score">이번 학습에서 맞힌 문제 <b id="sc">0</b> / <span id="tr">0</span></div></div>
+ <div class="brand"><h1>공통수학2 <mark>명제·함수</mark> 복습</h1><button type="button" id="padTop" class="padtopbtn" aria-expanded="false">✎ 연습장 열기</button><div class="score">이번 학습에서 맞힌 문제 <b id="sc">0</b> / <span id="tr">0</span></div></div>
  <nav>
   <div class="grp"><span>명제</span><a href="#p1">명제와 조건</a><a href="#p2">명제 사이의 관계</a><a href="#p3">증명과 절대부등식</a><a href="#pm" class="fin">스스로 마무리하기</a></div>
   <div class="grp"><span>함수</span><a href="#f1">함수의 뜻과 그래프</a><a href="#f2">합성함수</a><a href="#f3">역함수</a><a href="#f4">유리함수</a><a href="#f5">무리함수</a><a href="#fm" class="fin">스스로 마무리하기</a></div>
@@ -663,51 +666,90 @@ function card(gen,tag,title,c){const el=document.createElement('article');el.cla
  draw();return el}
 function blankMeta(c){const d=document.createElement('div');d.innerHTML=CH[c].note;let h='';const out=[];d.querySelectorAll('h3,.bl').forEach(x=>{if(x.tagName==='H3'){h=strip(x.innerHTML);return}const ex=x.closest('.exb');const sec=ex?h+' > '+strip(ex.querySelector('.exh .tag').innerHTML)+' · '+strip(ex.querySelector('.exh b').innerHTML):h;out.push({section:sec,answer:x.dataset.a,alt:x.dataset.alt?x.dataset.alt.split('|'):undefined})});return out}
 const LBL={correct:'정답',revealed:'정답 확인(포기)',wrong:'오답',typed:'작성(미채점)',empty:'빈칸'};
-function buildJSON(c){const ch=CH[c];const name=(document.getElementById('sname')||{}).value||'';const o={schema:'cm2-review/v1',student:name.trim(),subject:'공통수학2',unit:c[0]==='p'?'Ⅱ. 명제':'Ⅲ. 함수',page:{id:c,title:ch.t},exportedAt:new Date().toISOString(),worksheet:null,practice:null,note:'수식은 LaTeX 형식으로 기록됩니다.'};
+function buildJSON(c){const ch=CH[c];const name=getId().label;const o={schema:'cm2-review/v1',student:name.trim(),subject:'공통수학2',unit:c[0]==='p'?'Ⅱ. 명제':'Ⅲ. 함수',page:{id:c,title:ch.t},exportedAt:new Date().toISOString(),worksheet:null,practice:null,note:'수식은 LaTeX 형식으로 기록됩니다.'};
  if(ch.note){const M=blankMeta(c),st=WS[c]||{};const bl=M.map((m,i)=>{const s=st[i]||{};const status=s.st||(s.v?'typed':'empty');const r={no:i+1,section:m.section,answer:m.answer,student:s.v||'',status,statusLabel:LBL[status],attempts:s.n||0};if(m.alt)r.acceptedAlternatives=m.alt;return r});const cnt=k=>bl.filter(b=>b.status===k).length;o.worksheet={total:bl.length,correct:cnt('correct'),revealed:cnt('revealed'),wrong:cnt('wrong'),typed:cnt('typed'),empty:cnt('empty'),score:`${cnt('correct')}/${bl.length}`,completed:cnt('empty')+cnt('typed')+cnt('wrong')===0,blanks:bl}}
  const L=LOG[c]||[];o.practice={attempts:L.length,correct:L.filter(x=>x.correct).length,firstTryCorrect:L.filter(x=>x.firstTry&&x.correct).length,problems:L.filter(x=>x.firstTry).length,items:L};
  return JSON.stringify(o,null,2)}
-const SUBMIT_URL=(window.REVIEW_CONFIG&&window.REVIEW_CONFIG.submitUrl)||'';
+const SUBMIT_URL=(window.REVIEW_CONFIG&&window.REVIEW_CONFIG.submitUrl)||'';const DRAFT_URL=(window.REVIEW_CONFIG&&window.REVIEW_CONFIG.draftUrl)||'/api/draft';let FLASH=null;
 function buildSubmit(c){const o=JSON.parse(buildJSON(c));const cut=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n)+'…':t};
  if(o.worksheet)o.worksheet.blanks=o.worksheet.blanks.map(b=>({no:b.no,sec:cut(b.section.split(' · ')[0],60),ans:b.answer,stu:b.student,st:b.status,n:b.attempts}));
  if(o.practice){o.practice.items=o.practice.items.slice(-80).map(x=>({tag:x.tag,title:x.title,q:cut(x.question,220),ans:cut(x.answer,120),stu:cut(x.student,120),ok:x.correct,first:x.firstTry,t:x.time}))}
  delete o.note;return o}
-function exportBox(c){const s=document.createElement('section');s.className='exp';let nm='';try{nm=localStorage.getItem('rv-name')||''}catch(e){}
- s.innerHTML=`<h3>작성 완료 후 제출하기</h3><p class="hint" style="margin:0 0 10px">다 풀었으면 이름·학번을 쓰고 ‘선생님께 제출’을 누르세요. 결과가 선생님 관리 화면에 바로 올라갑니다. 이 단원의 내용 정리 빈칸(답·채점 결과·시도 횟수)과 예제 반복 연습 기록을 JSON으로도 받을 수 있습니다. ‘JSON 복사’ 후 ‘구글시트 열기’를 눌러 시트에 붙여 넣으면 됩니다. 기록은 이 브라우저에 저장되어 다시 열어도 이어집니다.</p><div class="row"><label class="nm">이름·학번 <input id="sname" autocomplete="off" placeholder="예: 10101 홍길동"></label><button class="btn pri sendbtn" id="jsend">선생님께 제출</button><button class="btn pri" id="jdl" ${DL?'':'hidden'}>JSON 파일 받기</button><button class="btn" id="jcp">JSON 복사</button><button class="btn" id="jpv">미리보기</button><a class="btn sheetlink" href="https://docs.google.com/spreadsheets/d/1e1rqRQPUn2HiQyWfYk0HGLS-lv-jkdplg8YfdZJMCPE/edit?usp=sharing" target="_blank" rel="noopener">구글시트 열기 ↗</a><button class="btn" id="jclr">이 단원 기록 지우기</button></div><p class="fb" id="jmsg" aria-live="polite"></p><textarea id="jta" hidden readonly spellcheck="false"></textarea>`;
- const n=s.querySelector('#sname'),m=s.querySelector('#jmsg'),ta=s.querySelector('#jta');n.value=nm;n.oninput=()=>{try{localStorage.setItem('rv-name',n.value)}catch(e){}};
- const fname=()=>`${(n.value.trim()||'학생').replace(/[\\/:*?"<>|]/g,'_')}_${CH[c].t}_${new Date().toISOString().slice(0,10)}.json`;
- s.querySelector('#jsend').onclick=async()=>{const b=s.querySelector('#jsend');if(!n.value.trim()){m.className='fb no';m.textContent='이름·학번을 먼저 입력하세요.';n.focus();return}
-  if(!SUBMIT_URL){m.className='fb no';m.textContent='제출 주소가 아직 설정되지 않았습니다. 선생님께 알려 주세요. (그동안은 JSON 복사를 이용하세요)';return}
-  const o=buildSubmit(c);const left=o.worksheet?o.worksheet.empty+o.worksheet.typed+o.worksheet.wrong:0;
+const getId=()=>{let sid='',nm='',pin='';try{sid=localStorage.getItem('rv-sid')||'';nm=localStorage.getItem('rv-nm')||'';pin=sessionStorage.getItem('rv-pin')||''}catch(e){}return {sid,nm,pin,label:(sid+' '+nm).trim()}};
+function exportBox(c){const s=document.createElement('section');s.className='exp';const id0=getId();
+ s.innerHTML=`<h3>임시 저장 · 제출하기</h3><p class="hint" style="margin:0 0 10px">학번과 선생님께 받은 <b>비밀번호(숫자 3자리)</b>를 입력하세요. ‘임시 저장’을 누르면 모든 단원의 빈칸·연습 기록·연습장이 저장되고, 다른 기기에서도 같은 학번·비밀번호로 ‘불러오기’를 하면 이어서 할 수 있습니다. 다 풀었으면 ‘선생님께 제출’을 누르세요.</p>
+ <div class="row idrow"><label class="nm">학번 <input id="ssid" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="예: 10501" style="width:7em"></label><label class="nm">이름 <input id="snm" autocomplete="off" maxlength="20" placeholder="홍길동" style="width:7em"></label><label class="nm">비밀번호 <input id="spin" type="password" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="3자리" style="width:5.5em"></label></div>
+ <div class="row" style="margin-top:8px"><button class="btn" id="dsave">임시 저장</button><button class="btn" id="dload">불러오기</button><button class="btn pri sendbtn" id="jsend">선생님께 제출</button><button class="btn pri" id="jdl" ${DL?'':'hidden'}>JSON 파일 받기</button><button class="btn" id="jclr">이 단원 기록 지우기</button></div><p class="fb" id="jmsg" aria-live="polite"></p>`;
+ const I=s.querySelector('#ssid'),N=s.querySelector('#snm'),P=s.querySelector('#spin'),m=s.querySelector('#jmsg');I.value=id0.sid;N.value=id0.nm;P.value=id0.pin;
+ I.oninput=()=>{I.value=I.value.replace(/\D/g,'');try{localStorage.setItem('rv-sid',I.value)}catch(e){}};N.oninput=()=>{try{localStorage.setItem('rv-nm',N.value.trim())}catch(e){}};P.oninput=()=>{P.value=P.value.replace(/\D/g,'').slice(0,3);try{sessionStorage.setItem('rv-pin',P.value)}catch(e){}};
+ const need=(withName)=>{const bad=(el,t)=>{m.className='fb no';m.textContent=t;el.focus();return true};if(!/^\d{4,8}$/.test(I.value))return bad(I,'학번을 숫자로 입력하세요.');if(withName&&!N.value.trim())return bad(N,'이름을 입력하세요.');if(!/^\d{3}$/.test(P.value))return bad(P,'선생님께 받은 비밀번호 숫자 3자리를 입력하세요.');return false};
+ const fname=()=>`${(getId().label||'학생').replace(/[\\/:*?"<>|]/g,'_')}_${CH[c].t}_${new Date().toISOString().slice(0,10)}.json`;
+ const tstr=iso=>new Date(iso).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+ const errText=(e,base)=>base+' '+(e&&e.message?e.message:'인터넷 연결을 확인하세요.');
+ s.querySelector('#dsave').onclick=async()=>{if(need(false))return;const b=s.querySelector('#dsave');let pad={};try{pad=JSON.parse(localStorage.getItem('rv-pad')||'{}')}catch(e){}
+  b.disabled=true;b.textContent='저장 중…';
+  try{const r=await fetch(DRAFT_URL,{method:'POST',body:JSON.stringify({sid:I.value,pin:P.value,name:N.value.trim(),ws:WS,log:LOG,pad,score:S})});const j=await r.json();if(!j.ok)throw new Error(j.error||'');m.className='fb ok';m.textContent=`임시 저장했습니다. (${tstr(j.savedAt)}) 같은 학번·비밀번호로 ‘불러오기’를 하면 이어서 할 수 있습니다.`}
+  catch(e){m.className='fb no';m.textContent=errText(e,'임시 저장하지 못했습니다.')}
+  b.disabled=false;b.textContent='임시 저장'};
+ s.querySelector('#dload').onclick=async()=>{if(need(false))return;const b=s.querySelector('#dload');b.disabled=true;b.textContent='불러오는 중…';
+  try{const r=await fetch(DRAFT_URL+'?sid='+encodeURIComponent(I.value)+'&pin='+encodeURIComponent(P.value)+'&t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error||'');
+   if(!j.found){m.className='fb no';m.textContent='이 학번으로 임시 저장된 내용이 아직 없습니다.';b.disabled=false;b.textContent='불러오기';return}
+   const hasLocal=Object.keys(WS).some(k=>Object.keys(WS[k]||{}).length)||Object.keys(LOG).some(k=>(LOG[k]||[]).length);
+   if(hasLocal&&s.dataset.ld!=='1'){s.dataset.ld='1';m.className='fb no';m.textContent=`${tstr(j.draft.savedAt)}에 저장된 내용이 있습니다. 불러오면 지금 이 기기에 쓴 내용이 저장된 내용으로 바뀝니다. 계속하려면 ‘불러오기’를 한 번 더 누르세요.`;b.disabled=false;b.textContent='불러오기';return}
+   s.dataset.ld='';const d=j.draft;WS=d.ws||{};LOG=d.log||{};persist();try{localStorage.setItem('rv-pad',JSON.stringify(d.pad||{}));if(d.name&&!N.value.trim())localStorage.setItem('rv-nm',d.name)}catch(e){}if(window.rvPadReload)rvPadReload();if(d.score&&typeof d.score.c==='number'){S=d.score;upS()}
+   FLASH={ok:true,t:`${tstr(d.savedAt)}에 임시 저장한 내용을 불러왔습니다.`};view();return}
+  catch(e){m.className='fb no';m.textContent=errText(e,'불러오지 못했습니다.')}
+  b.disabled=false;b.textContent='불러오기'};
+ if(FLASH){m.className='fb '+(FLASH.ok?'ok':'no');m.textContent=FLASH.t;FLASH=null}
+ s.querySelector('#jsend').onclick=async()=>{const b=s.querySelector('#jsend');if(need(true))return;
+  if(!SUBMIT_URL){m.className='fb no';m.textContent='제출 주소가 아직 설정되지 않았습니다. 선생님께 알려 주세요.';return}
+  const o=buildSubmit(c);o.sid=I.value;o.pin=P.value;o.name=N.value.trim();const left=o.worksheet?o.worksheet.empty+o.worksheet.typed+o.worksheet.wrong:0;
   if(left&&s.dataset.ok!=='1'){s.dataset.ok='1';m.className='fb no';m.textContent=`아직 채점되지 않은 빈칸이 ${left}개 있습니다. 그래도 제출하려면 한 번 더 누르세요.`;return}
   s.dataset.ok='';b.disabled=true;b.textContent='제출 중…';
-  try{const r=await fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify(o)});let ok=true;try{const j=await r.json();ok=j.ok!==false}catch(e){}
-   m.className='fb '+(ok?'ok':'no');m.textContent=ok?`제출했습니다. (${new Date().toLocaleTimeString('ko-KR')}) 다시 제출하면 최신 기록으로 추가됩니다.`:'제출 중 문제가 생겼습니다. 잠시 후 다시 시도하세요.'}
-  catch(e){m.className='fb no';m.textContent='제출하지 못했습니다. 인터넷 연결을 확인하거나, 학교 사이트 주소로 접속했는지 확인하세요.'}
+  try{const r=await fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify(o)});const j=await r.json().catch(()=>({ok:r.ok}));if(!j.ok)throw new Error(j.error||'');
+   m.className='fb ok';m.textContent=`제출했습니다. (${new Date().toLocaleTimeString('ko-KR')}) 다시 제출하면 최신 기록으로 추가됩니다.`}
+  catch(e){m.className='fb no';m.textContent=errText(e,'제출하지 못했습니다.')}
   b.disabled=false;b.textContent='선생님께 제출'};
  const warn=()=>{const o=JSON.parse(buildJSON(c));return o.worksheet&&!o.worksheet.completed?` (아직 채점되지 않은 빈칸 ${o.worksheet.empty+o.worksheet.typed+o.worksheet.wrong}개)`:''};
- s.querySelector('#jdl').onclick=async()=>{if(!DL)return;try{await DL.save({filename:fname(),data:buildJSON(c)});m.className='fb ok';m.textContent='파일을 저장했습니다.'+warn()}catch(e){m.className='fb no';m.textContent=e&&e.code==='declined'?'저장을 취소했습니다.':'이 화면에서는 파일 저장을 할 수 없습니다. ‘JSON 복사’를 이용하세요.'}};
- s.querySelector('#jcp').onclick=async()=>{const j=buildJSON(c);try{await navigator.clipboard.writeText(j);m.className='fb ok';m.textContent='JSON을 복사했습니다.'+warn()}catch(e){ta.hidden=false;ta.value=j;ta.focus();ta.select();m.className='fb no';m.textContent='자동 복사가 막혀 있습니다. 아래 내용이 선택되어 있으니 Ctrl+C(⌘+C)로 복사하세요.'}};
- s.querySelector('#jpv').onclick=()=>{ta.hidden=!ta.hidden;if(!ta.hidden)ta.value=buildJSON(c)};
- s.querySelector('#jclr').onclick=()=>{if(s.dataset.sure!=='1'){s.dataset.sure='1';m.className='fb no';m.textContent='한 번 더 누르면 이 단원의 빈칸 답과 연습 기록이 모두 지워집니다.';return}delete WS[c];delete LOG[c];persist();s.dataset.sure='';view()};
+ s.querySelector('#jdl').onclick=async()=>{if(!DL)return;try{await DL.save({filename:fname(),data:buildJSON(c)});m.className='fb ok';m.textContent='파일을 저장했습니다.'+warn()}catch(e){m.className='fb no';m.textContent=e&&e.code==='declined'?'저장을 취소했습니다.':'이 화면에서는 파일 저장을 할 수 없습니다.'}};
+ s.querySelector('#jclr').onclick=()=>{if(s.dataset.sure!=='1'){s.dataset.sure='1';m.className='fb no';m.textContent='한 번 더 누르면 이 기기에 있는 이 단원의 빈칸 답과 연습 기록이 지워집니다. (임시 저장한 내용은 그대로)';return}delete WS[c];delete LOG[c];persist();s.dataset.sure='';view()};
  return s}
+
 function view(){const id=(location.hash||'#p1').slice(1);const c=CH[id]?id:'p1',ch=CH[c];
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+c));
  let tab=ch.fin?'ex':(view.tab&&view.tab[c])||'note';
  app.innerHTML=`<div class="chead"><div><h2>${ch.t}</h2><p>${ch.d}</p></div>${ch.fin?'':`<div class="tabs" role="tablist"><button data-t="note" class="${tab==='note'?'on':''}">내용 정리</button><button data-t="ex" class="${tab==='ex'?'on':''}">예제 반복 연습</button></div>`}</div><div id="body"></div>`;
  const body=document.getElementById('body');
- const render=()=>{if(tab==='note'){body.innerHTML=`<div class="ntools"><span id="bmsg"></span></div><div class="keys">${['~','⊂','⊄','⇒','⇔','≥','≤','≠','∅','→','√','∘','⁻¹','∈','|','^C'].map(k=>`<button type="button" class="key" data-k="${k}">${k}</button>`).join('')}</div><div class="kbar"><div class="row"><button class="btn" id="bchk">전체 채점</button><button class="btn" id="bshow">정답 모두 보기</button><button class="btn" id="bre">다시 풀기</button></div><p class="hint" style="margin:6px 0 0">빈칸에 직접 써 넣고 Enter로 한 칸씩 채점하세요. 단원 끝의 ‘스스로 확인하기’까지 마치면 맨 아래에서 JSON으로 받을 수 있습니다. 기호는 위 버튼으로 넣거나 ~, &gt;=, &lt;=, != 처럼 입력해도 됩니다. 띄어쓰기·괄호는 채점하지 않습니다.</p></div><div class="note">${ch.note}</div>`;
+ const render=()=>{if(tab==='note'){body.innerHTML=`<div class="ntools"><span id="bmsg"></span></div><div class="keys">${['~','⊂','⊄','⇒','⇔','≥','≤','≠','∅','→','√','∘','⁻¹','∈','|','^C'].map(k=>`<button type="button" class="key" data-k="${k}">${k}</button>`).join('')}</div><div class="kbar"><div class="row"><button class="btn" id="bchk">전체 채점</button><button class="btn" id="bshow">정답 모두 보기</button><button class="btn" id="bre">전체 다시 풀기</button></div><p class="hint" style="margin:6px 0 0">빈칸에 써 넣고 Enter로 한 칸씩 채점하거나, 모든 칸을 채운 뒤 ‘전체 채점’ 또는 각 개념 제목 옆 ‘이 개념 채점’을 누르세요. 채점한 뒤에도 고쳐 쓰고 다시 채점할 수 있습니다. 기호는 위 버튼으로 넣거나 ~, &gt;=, &lt;=, != 처럼 입력해도 됩니다. 띄어쓰기·괄호는 채점하지 않습니다.</p></div><div class="note">${ch.note}</div>`;
   const n=body.querySelector('.note'),msg=document.getElementById('bmsg');typeset(n);let last=null;const st=()=>WS[c]||(WS[c]={});
-  const ins=()=>[...n.querySelectorAll('input.fill')];
-  const upd=()=>{const all=n.querySelectorAll('.bl').length,ok=n.querySelectorAll('.bl.right').length;msg.innerHTML=`맞힌 빈칸 <b>${ok}</b> / ${all}`+(ok===all?' — 모두 맞혔어요!':'')};
-  const peek=inp=>{if(!(inp.nextElementSibling&&inp.nextElementSibling.classList.contains('peek'))){const p=document.createElement('button');p.type='button';p.className='peek';p.textContent='정답';p.onclick=()=>reveal(inp,false);inp.after(p)}};
-  const reveal=(inp,ok)=>{const bl=inp._bl;const s=st()[inp._i]||(st()[inp._i]={});s.v=inp.value.trim();if(!ok)s.st='revealed';persist();bl.hidden=false;bl.classList.add(ok?'right':'given');inp.nextElementSibling&&inp.nextElementSibling.classList.contains('peek')&&inp.nextElementSibling.remove();inp.remove();upd()};
-  const check=inp=>{if(!inp.value.trim())return false;const s=st()[inp._i]||(st()[inp._i]={});s.v=inp.value.trim();s.n=(s.n||0)+1;const ok=inp._ans.some(a=>a===nrm(inp.value));s.st=ok?'correct':'wrong';persist();if(ok)reveal(inp,true);else{inp.classList.add('wrong');peek(inp)}upd();return ok};
-  const start=()=>{n.querySelectorAll('.bl').forEach((bl,idx)=>{bl.classList.remove('right','given');const s=st()[idx];if(s&&(s.st==='correct'||s.st==='revealed')){bl.hidden=false;bl.classList.add(s.st==='correct'?'right':'given');return}const a=bl.dataset.a;const answers=[nrm(a),...(bl.dataset.alt||'').split('|').filter(Boolean).map(nrm)];const w=Math.min(18,Math.max(3.5,nrm(a).length*1.05+1.5));const i=document.createElement('input');i.className='fill';i.autocomplete='off';i.spellcheck=false;i.style.width=w+'em';i.setAttribute('aria-label','빈칸 '+(idx+1));i._ans=answers;i._bl=bl;i._i=idx;bl.hidden=true;bl.before(i);if(s&&s.v)i.value=s.v;if(s&&s.st==='wrong'){i.classList.add('wrong');peek(i)}i.addEventListener('focus',()=>last=i);i.addEventListener('input',()=>{i.classList.remove('wrong');const t=st()[idx]||(st()[idx]={});t.v=i.value.trim();if(t.st!=='wrong')t.st=t.v?'typed':'empty';persist()});i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check(i);const L=ins();if(!L.length)return;if(!i.isConnected)L[0].focus();else{const k=L.indexOf(i);(L[k+1]||L[0]).focus()}}})});upd()};
-  const stop=()=>{ins().forEach(i=>{i.nextElementSibling&&i.nextElementSibling.classList.contains('peek')&&i.nextElementSibling.remove();i.remove()});n.querySelectorAll('.bl').forEach(b=>{b.hidden=false;b.classList.remove('right','given')})};
-  document.getElementById('bchk').onclick=()=>ins().forEach(check);
-  document.getElementById('bshow').onclick=()=>ins().forEach(i=>reveal(i,false));
-  document.getElementById('bre').onclick=()=>{delete WS[c];persist();stop();start()};start();
+  const BL=[...n.querySelectorAll('.bl')],INP=[];
+  {let sec=-1;n.querySelectorAll('h3,.bl').forEach(x=>{if(x.tagName==='H3'){sec++;x._sec=sec;return}x._sec=sec})}
+  const rec=i=>st()[i]||(st()[i]={});
+  const upd=()=>{const all=BL.length,ok=BL.filter((b,i)=>(st()[i]||{}).st==='correct').length,rv=BL.filter((b,i)=>(st()[i]||{}).st==='revealed').length;msg.innerHTML=`맞힌 빈칸 <b>${ok}</b> / ${all}`+(rv?` · 정답 확인 ${rv}`:'')+(ok===all?' — 모두 맞혔어요!':'')};
+  const extras=i=>{const x=[];let e=i.nextElementSibling;while(e&&(e.classList.contains('peek')||e.classList.contains('ansv'))){x.push(e);e=e.nextElementSibling}return x};
+  const clearExtras=i=>extras(i).forEach(e=>e.remove());
+  const showAns=i=>{if(extras(i).some(e=>e.classList.contains('ansv')))return;const ch=i._bl.cloneNode(true);ch.hidden=false;ch.className='ansv';ch.removeAttribute('data-a');ch.removeAttribute('data-alt');ch.title='정답';i.after(ch)};
+  const addPeek=i=>{if(extras(i).length)return;const p=document.createElement('button');p.type='button';p.className='peek';p.textContent='정답';p.onclick=()=>reveal(i);i.after(p)};
+  const paint=i=>{const s=st()[i._i]||{};i.classList.remove('ok','wrong','rv','need');clearExtras(i);
+   if(s.st==='correct')i.classList.add('ok');else if(s.st==='wrong'){i.classList.add('wrong');if(s.pk)showAns(i);else addPeek(i)}else if(s.st==='revealed'){i.classList.add('rv');showAns(i)}else if(s.pk)showAns(i)};
+  const reveal=i=>{const s=rec(i._i);s.pk=true;s.v=i.value.trim();if(s.st!=='correct')s.st='revealed';persist();paint(i);upd()};
+  const grade=i=>{const s=rec(i._i);s.v=i.value.trim();if(!s.v)return null;s.n=(s.n||0)+1;const ok=i._ans.some(a=>a===nrm(i.value));s.st=ok?(s.pk?'revealed':'correct'):'wrong';persist();paint(i);return ok};
+  BL.forEach((bl,idx)=>{const a=bl.dataset.a;const w=Math.min(18,Math.max(3.5,nrm(a).length*1.05+1.5));const i=document.createElement('input');i.className='fill';i.autocomplete='off';i.spellcheck=false;i.style.width=w+'em';i.setAttribute('aria-label','빈칸 '+(idx+1));i._ans=[nrm(a),...(bl.dataset.alt||'').split('|').filter(Boolean).map(nrm)];i._bl=bl;i._i=idx;bl.hidden=true;bl.before(i);INP.push(i);
+   const s=st()[idx];if(s&&s.v)i.value=s.v;paint(i);
+   i.addEventListener('focus',()=>last=i);
+   i.addEventListener('input',()=>{const t=rec(idx);const nv=i.value.trim();if(nv===t.v)return;t.v=nv;if(t.st==='correct'||t.st==='wrong'||t.st==='revealed')t.st=nv?'typed':'empty';else t.st=nv?'typed':'empty';persist();i.classList.remove('ok','wrong','rv','need');if(!t.pk)clearExtras(i);upd()});
+   i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();grade(i);upd();const k=INP.indexOf(i);(INP[k+1]||INP[0]).focus()}})});
+  const gradeSet=(list,label)=>{const empty=list.filter(i=>!i.value.trim());list.forEach(i=>i.classList.remove('need'));
+   if(empty.length){empty.forEach(i=>i.classList.add('need'));empty[0].focus();empty[0].scrollIntoView({block:'center',behavior:'smooth'});msg.innerHTML=`<span class="warnmsg">${label}의 빈칸 ${empty.length}개가 비어 있습니다. 모든 칸을 입력해야 채점할 수 있습니다.</span>`;return}
+   let ok=0;list.forEach(i=>{if(grade(i))ok++});upd();msg.innerHTML+=` <span class="hint">(${label} ${ok}/${list.length} 정답 · 틀린 칸은 고쳐서 다시 채점할 수 있어요)</span>`};
+  const resetSet=list=>{list.forEach(i=>{delete st()[i._i];i.value='';paint(i)});persist();upd()};
+  n.querySelectorAll('h3').forEach(h=>{const list=INP.filter(i=>i._bl._sec===h._sec);if(!list.length)return;const sp=document.createElement('span');sp.className='secb';sp.innerHTML='<button type="button" data-g>이 개념 채점</button><button type="button" data-r>다시 풀기</button>';h.appendChild(sp);
+   sp.querySelector('[data-g]').onclick=()=>gradeSet(list,'이 개념');
+   sp.querySelector('[data-r]').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 지워짐';setTimeout(()=>{b.dataset.sure='';b.textContent='다시 풀기'},3000);return}b.dataset.sure='';b.textContent='다시 풀기';resetSet(list);list[0].focus({preventScroll:true})}});
+  document.getElementById('bchk').onclick=()=>gradeSet(INP,'이 페이지');
+  document.getElementById('bshow').onclick=()=>{INP.forEach(reveal)};
+  document.getElementById('bre').onclick=e=>{const b=e.currentTarget;if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더 누르면 모두 지워짐';setTimeout(()=>{b.dataset.sure='';b.textContent='전체 다시 풀기'},3000);return}b.dataset.sure='';b.textContent='전체 다시 풀기';delete WS[c];persist();INP.forEach(i=>{i.value='';paint(i)});upd()};
+  upd();
   body.querySelectorAll('.key').forEach(k=>{k.onmousedown=e=>e.preventDefault();k.onclick=()=>{const i=last&&last.isConnected?last:ins()[0];if(!i)return;const t=k.dataset.k,p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+t+i.value.slice(i.selectionEnd??p);i.focus();i.setSelectionRange(p+t.length,p+t.length);i.dispatchEvent(new Event('input'))}})}
   else{body.innerHTML=`<p class="hint" style="margin:0 0 12px">각 문제의 ‘숫자 바꾸기 ↻’를 누르면 같은 유형의 새 문제가 나옵니다. 분수는 <b>3/2</b>, 근호는 <b>2√3</b>처럼 입력하세요.</p><div class="list"></div>`;const L=body.querySelector('.list');ch.ex.forEach(([tg,tt,g])=>L.appendChild(card(g,tg,tt,c)))}
   body.appendChild(exportBox(c))};
@@ -721,7 +763,7 @@ const savePad=()=>{try{localStorage.setItem('rv-pad',JSON.stringify(PAD))}catch(
 const cur=()=>{const id=(location.hash||'#p1').slice(1);return CH[id]?id:'p1'};
 const st={tool:'pen',color:'#1b1d24',size:3,grid:true,pg:0};const redo=[];
 const wrap=document.createElement('div');
-wrap.innerHTML=`<button type="button" id="padBtn" class="padbtn" aria-expanded="false">✎ 연습장</button>
+wrap.innerHTML=`<span id="padBtn" hidden></span>
 <aside id="pad" class="pad" hidden aria-label="연습장"><div class="pgrip" title="끌어서 크기 조절" aria-hidden="true"><span></span></div><div class="padtop"><b>연습장</b><span id="padPage" class="hint"></span><span class="pseg psz"><button type="button" class="pbtn" data-z="s">작게</button><button type="button" class="pbtn" data-z="m">보통</button><button type="button" class="pbtn" data-z="l">크게</button><button type="button" class="pbtn" data-z="f">최대</button></span><button type="button" class="pbtn" data-a="close" aria-label="연습장 닫기">닫기 ✕</button></div>
 <div class="ptools"><div class="pseg"><button type="button" class="pbtn on" data-t="pen">펜</button><button type="button" class="pbtn" data-t="hl">형광펜</button><button type="button" class="pbtn" data-t="er">지우개</button></div>
 <div class="pseg">${[['#1b1d24','검정'],['#2146d0','파랑'],['#d23a3f','빨강'],['#12804a','초록']].map(([c,n],i)=>`<button type="button" class="pcol${i?'':' on'}" data-c="${c}" style="--c:${c}" aria-label="${n}"></button>`).join('')}</div>
@@ -769,6 +811,7 @@ pad.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const a=b.datase
  else if(a==='next'){if(st.pg<P.length-1){st.pg++;redo.length=0;draw()}}
  else if(a==='add'){P.push([]);st.pg=P.length-1;redo.length=0;savePad();draw()}
  else if(a==='png'){if(!DL)return;const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const x=o.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,o.width,o.height);x.drawImage(cv,0,0);o.toBlob(async bl=>{try{await DL.save({filename:`연습장_${CH[cur()].t}_${st.pg+1}쪽.png`,data:bl});msg.textContent='그림을 저장했습니다.'}catch(e){msg.textContent=e&&e.code==='declined'?'저장을 취소했습니다.':'이 화면에서는 그림 저장을 할 수 없습니다.'}},'image/png')}});
+window.rvPadReload=()=>{try{PAD=JSON.parse(localStorage.getItem('rv-pad')||'{}')}catch(e){PAD={}}st.pg=0;redo.length=0;if(!pad.hidden)draw()};
 window.addEventListener('hashchange',()=>{st.pg=0;redo.length=0;if(!pad.hidden)draw()});
 const showPng=()=>{document.getElementById('padPng').hidden=!DL};setTimeout(showPng,1500);setTimeout(showPng,6000);setTimeout(showPng,11000);
 }
