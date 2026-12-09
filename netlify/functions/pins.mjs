@@ -33,13 +33,13 @@ export default async (req) => {
   const all = (await store.get("all", { type: "json" })) || {};
 
   if (req.method === "GET") {
-    if ((new URL(req.url).searchParams.get("key") || "") !== adminKey) return reply({ ok: false, error: "관리자 키가 맞지 않습니다." }, 401);
+    if ((new URL(req.url).searchParams.get("key") || "") !== adminKey) { await new Promise((r) => setTimeout(r, 1500)); return reply({ ok: false, error: "관리자 키가 맞지 않습니다." }, 401); }
     return reply({ ok: true, pins: list(all), misses: await missList(all) });
   }
   if (req.method !== "POST") return reply({ ok: false, error: "지원하지 않는 요청입니다." }, 405);
   let d;
   try { d = await req.json(); } catch { return reply({ ok: false, error: "형식이 올바르지 않습니다." }, 400); }
-  if ((d.key || "") !== adminKey) return reply({ ok: false, error: "관리자 키가 맞지 않습니다." }, 401);
+  if ((d.key || "") !== adminKey) { await new Promise((r) => setTimeout(r, 1500)); return reply({ ok: false, error: "관리자 키가 맞지 않습니다." }, 401); }
 
   const now = new Date().toISOString();
   if (d.action === "generate") {

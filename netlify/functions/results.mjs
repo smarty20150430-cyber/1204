@@ -9,7 +9,7 @@ export default async (req) => {
   const adminKey = process.env.ADMIN_KEY;
   if (!adminKey) return reply({ ok: false, error: "ADMIN_KEY 환경 변수가 설정되지 않았습니다." }, 500);
   const key = new URL(req.url).searchParams.get("key") || "";
-  if (key !== adminKey) return reply({ ok: false, error: "관리자 키가 맞지 않습니다." }, 401);
+  if (key !== adminKey) { await new Promise((r) => setTimeout(r, 1500)); return reply({ ok: false, error: "관리자 키가 맞지 않습니다." }, 401); }
 
   const store = getStore({ name: "results", consistency: "strong" });
   const { blobs } = await store.list();
