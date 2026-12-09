@@ -182,7 +182,15 @@ async function verify(k,silent){const b=$('gbtn');b.disabled=true;b.textContent=
 $('gform').addEventListener('submit',e=>{e.preventDefault();const k=$('gkey').value.trim();if(!k){gmsg('비밀번호를 입력하세요.');return}verify(k)});
 document.body.classList.add('locked');
 {const saved=ss('rv-admkey');if(saved)verify(saved,true);else setTimeout(()=>$('gkey').focus(),50)}
-$('load').insertAdjacentHTML('afterend','<button class="btn" id="logout" type="button">잠그기</button>');
+$('load').insertAdjacentHTML('afterend','<button class="btn" id="logout" type="button">잠그기</button><button class="btn" id="chpw" type="button">비밀번호 변경</button>');
+$('setup').insertAdjacentHTML('beforeend','<div id="pwbox" hidden style="margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)"><b>관리자 비밀번호 변경</b><div class="grid" style="margin-top:8px"><label class="f">새 비밀번호 (4자 이상)<input id="np1" type="password" autocomplete="new-password"></label><label class="f">새 비밀번호 확인<input id="np2" type="password" autocomplete="new-password"></label><div style="display:flex;gap:8px"><button class="btn pri" id="npok" type="button">변경하기</button><button class="btn" id="npno" type="button">취소</button></div></div><p class="msg" id="npmsg"></p></div>');
+$('chpw').onclick=()=>{$('pwbox').hidden=!$('pwbox').hidden;if(!$('pwbox').hidden)$('np1').focus()};
+$('npno').onclick=()=>{$('pwbox').hidden=true;$('np1').value=$('np2').value=''};
+$('npok').onclick=async()=>{const a=$('np1').value.trim(),b=$('np2').value.trim(),m=t=>{$('npmsg').className='msg no';$('npmsg').textContent=t};
+ if(a.length<4){m('새 비밀번호는 4자 이상으로 정하세요.');return}if(a!==b){m('두 칸의 비밀번호가 다릅니다.');return}
+ try{const r=await fetch(PURL,{method:'POST',body:JSON.stringify({key:$('key').value,action:'setKey',newKey:a})});const j=await r.json();if(!j.ok){m(j.error||'바꾸지 못했습니다.');return}
+  ss('rv-admkey',a);$('key').value=a;$('np1').value=$('np2').value='';$('npmsg').className='msg ok';$('npmsg').textContent='비밀번호를 바꿨습니다. 다음부터 새 비밀번호로 들어오세요.'}
+ catch(e){m('바꾸지 못했습니다. 인터넷 연결을 확인하세요.')}};
 $('logout').onclick=()=>{ss('rv-admkey',null);$('key').value='';ROWS=[];PINS=[];MISS=[];render();drawPins();drawMiss();$('det').hidden=true;document.body.classList.add('locked');$('gmsg').textContent='';$('gkey').focus()};
 }
 </script>
