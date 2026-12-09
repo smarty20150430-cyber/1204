@@ -78,6 +78,15 @@ body.locked main>:not(#gate),body.locked .top .btn,body.locked .top .st{display:
    <button class="btn pri" id="gbtn" style="min-height:46px;padding:0 20px">확인</button>
   </form>
   <p class="msg" id="gmsg"></p>
+  <button type="button" class="btn" id="gchg" style="margin-top:6px;width:100%">관리자 비밀번호 변경</button>
+  <div id="gchbox" hidden style="margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)">
+   <label class="f">지금 비밀번호<input id="gc0" type="password" autocomplete="off"></label>
+   <label class="f" style="margin-top:8px">새 비밀번호 (4자 이상)<input id="gc1" type="password" autocomplete="new-password"></label>
+   <label class="f" style="margin-top:8px">새 비밀번호 확인<input id="gc2" type="password" autocomplete="new-password"></label>
+   <button type="button" class="btn pri" id="gcok" style="margin-top:10px;width:100%">변경하기</button>
+   <p class="msg" id="gcmsg"></p>
+  </div>
+  <p class="hint" style="margin:10px 0 0;text-align:right">버전 2026-12-09 18:30</p>
  </section>
  <section class="card" id="setup">
   <div class="grid">
@@ -179,6 +188,12 @@ async function verify(k,silent){const b=$('gbtn');b.disabled=true;b.textContent=
   else{ss('rv-admkey',null);if(!silent)gmsg(j.error||'비밀번호가 맞지 않습니다.');$('gkey').select()}}
  catch(e){if(!silent)gmsg('확인하지 못했습니다. 학교 사이트 주소(Netlify)로 접속했는지 확인하세요.')}
  b.disabled=false;b.textContent='확인'}
+$('gchg').onclick=()=>{$('gchbox').hidden=!$('gchbox').hidden;if(!$('gchbox').hidden)$('gc0').focus()};
+$('gcok').onclick=async()=>{const k0=$('gc0').value.trim(),a=$('gc1').value.trim(),b=$('gc2').value.trim(),m=(t,ok)=>{$('gcmsg').className='msg '+(ok?'ok':'no');$('gcmsg').textContent=t};
+ if(!k0){m('지금 비밀번호를 입력하세요.');return}if(a.length<4){m('새 비밀번호는 4자 이상으로 정하세요.');return}if(a!==b){m('새 비밀번호 두 칸이 다릅니다.');return}
+ try{const r=await fetch(PURL,{method:'POST',body:JSON.stringify({key:k0,action:'setKey',newKey:a})});const j=await r.json();if(!j.ok){m(j.error||'바꾸지 못했습니다.');return}
+  $('gc0').value=$('gc1').value=$('gc2').value='';m('비밀번호를 바꿨습니다. 위 칸에 새 비밀번호를 넣고 확인을 누르세요.',true);$('gkey').focus()}
+ catch(e){m('바꾸지 못했습니다. 학교 사이트 주소(Netlify)로 접속했는지 확인하세요.')}};
 $('gform').addEventListener('submit',e=>{e.preventDefault();const k=$('gkey').value.trim();if(!k){gmsg('비밀번호를 입력하세요.');return}verify(k)});
 document.body.classList.add('locked');
 {const saved=ss('rv-admkey');if(saved)verify(saved,true);else setTimeout(()=>$('gkey').focus(),50)}
