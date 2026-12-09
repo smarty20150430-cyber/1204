@@ -14,6 +14,40 @@ const list = (all) =>
   Object.entries(all).map(([sid, v]) => ({ sid, name: v.name || "", pin: v.pin, created: v.created }))
     .sort((a, b) => (a.sid < b.sid ? -1 : 1));
 
+
+// ---- 잠금: 5번 틀리면 5분 동안 막기 ----
+const guard = () => getStore({ name: "guard", consistency: "strong" });
+const gkey = (k) => encodeURIComponent(k).slice(0, 200);
+async function lockedMin(k) {
+  const g = await guard().get(gkey(k), { type: "json" });
+  if (g && g.until && Date.parse(g.until) > Date.now()) return Math.ceil((Date.parse(g.until) - Date.now()) / 60000);
+  return 0;
+}
+async function noteFail(k) {
+  const s = guard();
+  const g = (await s.get(gkey(k), { type: "json" })) || { n: 0 };
+  if (g.until && Date.parse(g.until) <= Date.now()) { g.n = 0; delete g.until; }
+  g.n = (g.n || 0) + 1;
+  if (g.n >= 5) { g.until = new Date(Date.now() + 5 * 60000).toISOString(); g.n = 0; await s.setJSON(gkey(k), g); return { locked: true, left: 0 }; }
+  await s.setJSON(gkey(k), g);
+  return { locked: false, left: 5 - g.n };
+}
+async function clearFail(k) { try { await guard().delete(gkey(k)); } catch {} }
+const clientIp = (req) => req.headers.get("x-nf-client-connection-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+
+async function adminCheck(req, key, adminKey) {
+  const k = "admin_" + clientIp(req);
+  const m = await lockedMin(k);
+  if (m) return reply({ ok: false, error: `관리자 키를 5번 이상 틀려서 잠겼습니다. ${m}분 뒤에 다시 시도하세요.` }, 429);
+  if ((key || "") !== adminKey) {
+    const f = await noteFail(k);
+    await new Promise((r) => setTimeout(r, 500));
+    return reply({ ok: false, error: f.locked ? "관리자 키를 5번 틀려서 5분 동안 잠겼습니다." : `관리자 키가 맞지 않습니다. (남은 기회 ${f.left}번)` }, f.locked ? 429 : 401);
+  }
+  await clearFail(k);
+  return null;
+}
+
 async function missList(all) {
   const m = getStore({ name: "misses", consistency: "strong" });
   const { blobs } = await m.list();
@@ -33,13 +67,15 @@ export default async (req) => {
   const all = (await store.get("all", { type: "json" })) || {};
 
   if (req.method === "GET") {
-    if ((new URL(req.url).searchParams.get("key") || "") !== adminKey) { await new Promise((r) => setTimeout(r, 1500)); return reply({ ok: false, error: "관리자 키가 맞지 않습니다." }, 401); }
+    const bad = await adminCheck(req, new URL(req.url).searchParams.get("key"), adminKey);
+    if (bad) return bad;
     return reply({ ok: true, pins: list(all), misses: await missList(all) });
   }
   if (req.method !== "POST") return reply({ ok: false, error: "지원하지 않는 요청입니다." }, 405);
   let d;
   try { d = await req.json(); } catch { return reply({ ok: false, error: "형식이 올바르지 않습니다." }, 400); }
-  if ((d.key || "") !== adminKey) { await new Promise((r) => setTimeout(r, 1500)); return reply({ ok: false, error: "관리자 키가 맞지 않습니다." }, 401); }
+  const bad = await adminCheck(req, d.key, adminKey);
+  if (bad) return bad;
 
   const now = new Date().toISOString();
   if (d.action === "generate") {
