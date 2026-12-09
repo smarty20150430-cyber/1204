@@ -55,6 +55,7 @@ tbody tr:hover td{background:light-dark(#f4f6ff,#1d2438)}
 .hint{font-size:13px;color:var(--mute)}
 .empty{padding:28px;text-align:center;color:var(--mute)}
 @media(max-width:600px){th,td{padding:6px}}
+body.locked main>:not(#gate),body.locked .top .btn,body.locked .top .st{display:none!important}body:not(.locked) #gate{display:none}
 [hidden]{display:none!important}html.embed .top{display:none}html.embed main{padding-top:8px}
 #pinsec summary{cursor:pointer;min-height:32px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pin{font:800 18px ui-monospace,Menlo,monospace;letter-spacing:.15em}
 @media print{body.pp .top,body.pp main>*:not(#pinsec),body.pp .noprint{display:none!important}body.pp #pinsec{border:0}body.pp #ptb td,body.pp #ptb th{font-size:16px;padding:10px}}
@@ -69,6 +70,15 @@ tbody tr:hover td{background:light-dark(#f4f6ff,#1d2438)}
 <body>
 <header class="top"><div class="in"><h1>공통수학2 복습 · 결과 관리</h1><span class="st" id="st">불러오기 전</span><button class="btn" id="reload">새로고침</button></div></header>
 <main>
+ <section class="card" id="gate" style="max-width:460px;margin:40px auto;padding:28px 26px">
+  <h2 style="font-size:24px;margin-bottom:6px">교사용 관리</h2>
+  <p class="hint" style="margin:0 0 14px">관리자 비밀번호를 입력해야 열립니다. 5번 틀리면 5분 동안 잠깁니다.</p>
+  <form id="gform" style="display:flex;gap:8px;flex-wrap:wrap" autocomplete="off">
+   <input id="gkey" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호" aria-label="관리자 비밀번호" style="flex:1;min-width:140px;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:46px;letter-spacing:.2em">
+   <button class="btn pri" id="gbtn" style="min-height:46px;padding:0 20px">확인</button>
+  </form>
+  <p class="msg" id="gmsg"></p>
+ </section>
  <section class="card" id="setup">
   <div class="grid">
    <label class="f">결과 주소<input id="url" placeholder="/api/results"></label>
@@ -112,9 +122,9 @@ const tex=el=>{try{renderMathInElement(el,{delimiters:[{left:'$',right:'$',displ
 const LBL={correct:'정답',wrong:'오답',revealed:'정답 확인',typed:'미채점',empty:'빈칸'};
 let ROWS=[],sortK='time',sortD=-1,selId=null,timer=null;
 const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}};
-$('url').value=ls('adm-url')||(window.REVIEW_CONFIG&&window.REVIEW_CONFIG.resultsUrl)||'/api/results';$('key').value=ls('adm-key');
+$('url').value=ls('adm-url')||(window.REVIEW_CONFIG&&window.REVIEW_CONFIG.resultsUrl)||'/api/results';$('key').value='';try{localStorage.removeItem('adm-key')}catch(e){}
 const msg=(t,ok)=>{$('msg').className='msg '+(ok?'ok':'no');$('msg').textContent=t};
-async function load(){const url=$('url').value.trim()||'/api/results',key=$('key').value;if(!key){msg('관리자 키를 입력하세요.');return}ls('adm-url',url);ls('adm-key',key);$('st').textContent='불러오는 중…';
+async function load(){const url=$('url').value.trim()||'/api/results',key=$('key').value;if(!key){msg('관리자 키를 입력하세요.');return}ls('adm-url',url);$('st').textContent='불러오는 중…';
  try{const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key)+'&t='+Date.now());const j=await r.json();if(!j.ok){msg(j.error||'불러오지 못했습니다.');$('st').textContent='실패';return}
   ROWS=j.rows.map((r,i)=>{const d=r.data||{},w=d.worksheet||{},p=d.practice||{};return {id:i,time:r.time,student:r.student||d.student||'(이름 없음)',page:r.page||(d.page&&d.page.title)||'',unit:r.unit,w,p,d,total:w.total||0,correct:w.correct||0,rate:w.total?(w.correct||0)/w.total:-1,rev:w.revealed||0,wrong:w.wrong||0,left:(w.empty||0)+(w.typed||0),prac:p.attempts?(p.correct||0)/p.attempts:-1}});
   msg(`제출 ${ROWS.length}건을 불러왔습니다.`,true);loadPins();$('st').textContent='마지막 갱신 '+new Date().toLocaleTimeString('ko-KR');
@@ -159,7 +169,21 @@ $('pcsv').onclick=()=>{const csv='﻿학번,이름,비밀번호\r\n'+PINS.map(p=
 $('mgen').onclick=()=>{if(!MISS.length)return;pcall({action:'generate',list:MISS.map(m=>({sid:m.sid,name:m.name||''})),overwrite:false},j=>`${j.made}명에게 비밀번호를 만들었습니다. 표에서 번호를 확인해 학생에게 알려 주세요.`);$('pinsec').open=true};
 $('mclr').onclick=()=>pcall({action:'clearMisses'},'목록을 비웠습니다.');
 $('pinsec').addEventListener('toggle',()=>{if($('pinsec').open&&!PINS.length)loadPins()});
-render();if($('url').value&&$('key').value)load();
+render();
+const ss=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k)||'';if(v===null)sessionStorage.removeItem(k);else sessionStorage.setItem(k,v)}catch(e){return ''}};
+const unlock=k=>{ss('rv-admkey',k);$('key').value=k;document.body.classList.remove('locked');load()};
+const gmsg=(t)=>{$('gmsg').className='msg no';$('gmsg').textContent=t};
+async function verify(k,silent){const b=$('gbtn');b.disabled=true;b.textContent='확인 중…';
+ try{const r=await fetch(PURL+'?key='+encodeURIComponent(k)+'&t='+Date.now());const j=await r.json();
+  if(j.ok){$('gkey').value='';unlock(k);if(j.pins){PINS=j.pins;MISS=j.misses||[];drawPins();drawMiss()}}
+  else{ss('rv-admkey',null);if(!silent)gmsg(j.error||'비밀번호가 맞지 않습니다.');$('gkey').select()}}
+ catch(e){if(!silent)gmsg('확인하지 못했습니다. 학교 사이트 주소(Netlify)로 접속했는지 확인하세요.')}
+ b.disabled=false;b.textContent='확인'}
+$('gform').addEventListener('submit',e=>{e.preventDefault();const k=$('gkey').value.trim();if(!k){gmsg('비밀번호를 입력하세요.');return}verify(k)});
+document.body.classList.add('locked');
+{const saved=ss('rv-admkey');if(saved)verify(saved,true);else setTimeout(()=>$('gkey').focus(),50)}
+$('load').insertAdjacentHTML('afterend','<button class="btn" id="logout" type="button">잠그기</button>');
+$('logout').onclick=()=>{ss('rv-admkey',null);$('key').value='';ROWS=[];PINS=[];MISS=[];render();drawPins();drawMiss();$('det').hidden=true;document.body.classList.add('locked');$('gmsg').textContent='';$('gkey').focus()};
 }
 </script>
 </body>
