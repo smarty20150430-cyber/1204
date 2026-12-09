@@ -75,7 +75,7 @@ tbody tr:hover td{background:light-dark(#f4f6ff,#1d2438)}
   </div>
   <p class="msg" id="msg"></p>
  </section>
- <details class="card" id="pinsec"><summary><b>학생 비밀번호 관리</b> <span class="hint">교사 전용 · 학생에게 화면이 보이지 않게 주의하세요</span></summary>
+ <details class="card" id="pinsec"><summary><b>학생 비밀번호 관리</b> <span class="hint">교사 전용 · 학생에게 화면이 보이지 않게 주의하세요</span> <span id="missBadge" class="pill s-wrong" hidden></span></summary>
   <div class="noprint" style="margin-top:12px">
    <div class="grid">
     <label class="f">시작 학번<input id="p0" inputmode="numeric" placeholder="10501"></label>
@@ -86,6 +86,7 @@ tbody tr:hover td{background:light-dark(#f4f6ff,#1d2438)}
    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px"><button class="btn pri" id="pgen2">목록으로 만들기</button><label class="hint"><input type="checkbox" id="pover"> 이미 있는 학번도 새 번호로 바꾸기</label><span style="flex:1"></span><button class="btn" id="pprint">인쇄</button><button class="btn" id="pcsv">CSV 받기</button></div>
    <p class="msg" id="pmsg"></p>
   </div>
+  <div id="missBox" class="noprint" hidden style="border:1px solid var(--bad);border-radius:12px;padding:12px 14px;margin:6px 0 14px;background:light-dark(#fff6f6,#2a1517)"><b style="color:var(--bad)">비밀번호 없이 시도한 학번</b> <span class="hint">학생이 ‘등록되지 않은 학번’ 오류를 본 학번입니다.</span><div id="missList" style="margin:8px 0;line-height:1.9"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="mgen">이 학번들 비밀번호 만들기</button><button class="btn" id="mclr">목록 비우기</button></div></div>
   <div class="scroll"><table id="ptb"><thead><tr><th>학번</th><th>이름</th><th>비밀번호</th><th class="noprint"></th></tr></thead><tbody></tbody></table></div>
  </details>
  <div class="kpis" id="kpis"></div>
@@ -114,7 +115,7 @@ const msg=(t,ok)=>{$('msg').className='msg '+(ok?'ok':'no');$('msg').textContent
 async function load(){const url=$('url').value.trim()||'/api/results',key=$('key').value;if(!key){msg('관리자 키를 입력하세요.');return}ls('adm-url',url);ls('adm-key',key);$('st').textContent='불러오는 중…';
  try{const r=await fetch(url+(url.includes('?')?'&':'?')+'key='+encodeURIComponent(key)+'&t='+Date.now());const j=await r.json();if(!j.ok){msg(j.error||'불러오지 못했습니다.');$('st').textContent='실패';return}
   ROWS=j.rows.map((r,i)=>{const d=r.data||{},w=d.worksheet||{},p=d.practice||{};return {id:i,time:r.time,student:r.student||d.student||'(이름 없음)',page:r.page||(d.page&&d.page.title)||'',unit:r.unit,w,p,d,total:w.total||0,correct:w.correct||0,rate:w.total?(w.correct||0)/w.total:-1,rev:w.revealed||0,wrong:w.wrong||0,left:(w.empty||0)+(w.typed||0),prac:p.attempts?(p.correct||0)/p.attempts:-1}});
-  msg(`제출 ${ROWS.length}건을 불러왔습니다.`,true);if($('pinsec').open)loadPins();$('st').textContent='마지막 갱신 '+new Date().toLocaleTimeString('ko-KR');
+  msg(`제출 ${ROWS.length}건을 불러왔습니다.`,true);loadPins();$('st').textContent='마지막 갱신 '+new Date().toLocaleTimeString('ko-KR');
   const pages=[...new Set(ROWS.map(r=>r.page))].filter(Boolean);const cur=$('fp').value;$('fp').innerHTML='<option value="">전체</option>'+pages.map(p=>`<option${p===cur?' selected':''}>${esc(p)}</option>`).join('');render()}
  catch(e){msg('불러오지 못했습니다. 사이트가 GitHub 연결로 배포되었는지, 결과 주소가 /api/results 인지 확인하세요.');$('st').textContent='실패'}}
 function view(){const p=$('fp').value,q=$('fq').value.trim();let v=ROWS.filter(r=>(!p||r.page===p)&&(!q||r.student.includes(q)));
@@ -143,15 +144,18 @@ $('auto').onchange=()=>{clearInterval(timer);if($('auto').checked)timer=setInter
 $('csv').onclick=()=>{const v=view();const rows=[['제출시각','이름·학번','페이지','빈칸 정답','전체 칸','정답 확인','오답','미작성','연습 정답','연습 시도']].concat(v.map(r=>[new Date(r.time).toLocaleString('ko-KR'),r.student,r.page,r.correct,r.total,r.rev,r.wrong,r.left,r.p.correct||0,r.p.attempts||0]));const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='복습결과_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
 const PURL=(window.REVIEW_CONFIG&&window.REVIEW_CONFIG.pinsUrl)||'/api/pins';let PINS=[];
 const pmsg=(t,ok)=>{$('pmsg').className='msg '+(ok?'ok':'no');$('pmsg').textContent=t};
+let MISS=[];const drawMiss=()=>{const box=$('missBox'),bd=$('missBadge');box.hidden=!MISS.length;bd.hidden=!MISS.length;bd.textContent=`비밀번호 없는 학번 시도 ${MISS.length}건`;$('missList').innerHTML=MISS.map(m=>`<span style="display:inline-block;margin-right:14px"><b>${esc(m.sid)}</b> ${esc(m.name||'')} <span class="hint">${m.count}회 · ${esc(new Date(m.last).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}</span></span>`).join('')};
 const drawPins=()=>{const tb=$('ptb').querySelector('tbody');tb.innerHTML=PINS.length?PINS.map(p=>`<tr><td class="n">${esc(p.sid)}</td><td>${esc(p.name)}</td><td><span class="pin">${esc(p.pin)}</span></td><td class="noprint" style="white-space:nowrap"><button class="btn" data-r="${esc(p.sid)}">새 번호</button> <button class="btn" data-d="${esc(p.sid)}">삭제</button></td></tr>`).join(''):'<tr><td colspan="4" class="empty">아직 만든 비밀번호가 없습니다. 위에서 학번 범위나 목록으로 만드세요.</td></tr>';
  tb.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>pcall({action:'regen',sid:b.dataset.r},`${b.dataset.r} 비밀번호를 새로 만들었습니다. 학생에게 다시 알려 주세요.`));
  tb.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='한 번 더';return}pcall({action:'delete',sids:[b.dataset.d]},`${b.dataset.d}를 삭제했습니다.`)})};
-async function loadPins(){const key=$('key').value;if(!key)return;try{const r=await fetch(PURL+'?key='+encodeURIComponent(key)+'&t='+Date.now());const j=await r.json();if(!j.ok){pmsg(j.error||'불러오지 못했습니다.');return}PINS=j.pins;drawPins()}catch(e){pmsg('비밀번호 목록을 불러오지 못했습니다.')}}
-async function pcall(body,okText){const key=$('key').value;if(!key){pmsg('위에서 관리자 키를 먼저 입력하세요.');return}try{const r=await fetch(PURL,{method:'POST',body:JSON.stringify(Object.assign({key},body))});const j=await r.json();if(!j.ok){pmsg(j.error||'처리하지 못했습니다.');return}PINS=j.pins;drawPins();pmsg(typeof okText==='function'?okText(j):okText,true)}catch(e){pmsg('처리하지 못했습니다. 인터넷 연결을 확인하세요.')}}
+async function loadPins(){const key=$('key').value;if(!key)return;try{const r=await fetch(PURL+'?key='+encodeURIComponent(key)+'&t='+Date.now());const j=await r.json();if(!j.ok){pmsg(j.error||'불러오지 못했습니다.');return}PINS=j.pins;MISS=j.misses||[];drawPins();drawMiss()}catch(e){pmsg('비밀번호 목록을 불러오지 못했습니다.')}}
+async function pcall(body,okText){const key=$('key').value;if(!key){pmsg('위에서 관리자 키를 먼저 입력하세요.');return}try{const r=await fetch(PURL,{method:'POST',body:JSON.stringify(Object.assign({key},body))});const j=await r.json();if(!j.ok){pmsg(j.error||'처리하지 못했습니다.');return}PINS=j.pins;if(j.misses)MISS=j.misses;drawPins();drawMiss();pmsg(typeof okText==='function'?okText(j):okText,true)}catch(e){pmsg('처리하지 못했습니다. 인터넷 연결을 확인하세요.')}}
 $('pgen').onclick=()=>{const a=+$('p0').value.replace(/\D/g,''),b=+$('p1').value.replace(/\D/g,'');if(!a||!b||b<a||b-a>300){pmsg('시작·끝 학번을 바르게 입력하세요. (한 번에 300명까지)');return}const list=[];for(let i=a;i<=b;i++)list.push({sid:String(i)});pcall({action:'generate',list,overwrite:$('pover').checked},j=>`${j.made}명에게 새 비밀번호를 만들었습니다.`)};
 $('pgen2').onclick=()=>{const list=$('plist').value.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d{3,8})\s*(.*)$/);return m?{sid:m[1],name:m[2]}:null}).filter(Boolean);if(!list.length){pmsg('‘학번 이름’ 형식으로 한 줄에 한 명씩 입력하세요.');return}pcall({action:'generate',list,overwrite:$('pover').checked},j=>`${j.made}명에게 새 비밀번호를 만들었습니다. (이미 있던 학번은 이름만 고쳤습니다)`)};
 $('pprint').onclick=()=>{$('pinsec').open=true;document.body.classList.add('pp');setTimeout(()=>{window.print();document.body.classList.remove('pp')},50)};
 $('pcsv').onclick=()=>{const csv='﻿학번,이름,비밀번호\r\n'+PINS.map(p=>[p.sid,p.name,"'"+p.pin].map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='학생비밀번호_'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove()};
+$('mgen').onclick=()=>{if(!MISS.length)return;pcall({action:'generate',list:MISS.map(m=>({sid:m.sid,name:m.name||''})),overwrite:false},j=>`${j.made}명에게 비밀번호를 만들었습니다. 표에서 번호를 확인해 학생에게 알려 주세요.`);$('pinsec').open=true};
+$('mclr').onclick=()=>pcall({action:'clearMisses'},'목록을 비웠습니다.');
 $('pinsec').addEventListener('toggle',()=>{if($('pinsec').open&&!PINS.length)loadPins()});
 render();if($('url').value&&$('key').value)load();
 }

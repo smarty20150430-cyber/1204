@@ -5,19 +5,28 @@ import { getStore } from "@netlify/blobs";
 
 const reply = (obj, status = 200) =>
   Response.json(obj, { status, headers: { "Cache-Control": "no-store" } });
-const cleanSid = (s) => String(s || "").replace(/\D/g, "").slice(0, 8);
+const cleanSid = (s) => String(s || "").replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\D/g, "").slice(0, 8);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function noteMiss(sid) {
+  try {
+    const m = getStore({ name: "misses", consistency: "strong" });
+    const r = (await m.get(sid, { type: "json" })) || { sid, count: 0 };
+    r.count++; r.last = new Date().toISOString();
+    await m.setJSON(sid, r);
+  } catch {}
+}
 
 async function check(sid, pin) {
   if (!sid) return "학번을 입력하세요.";
-  const all = (await getStore("pins").get("all", { type: "json" })) || {};
-  if (!all[sid]) return "등록되지 않은 학번입니다. 선생님께 비밀번호를 받으세요.";
+  const all = (await getStore({ name: "pins", consistency: "strong" }).get("all", { type: "json" })) || {};
+  if (!all[sid]) { await noteMiss(sid); return `학번 ${sid}은(는) 아직 비밀번호가 없습니다. 선생님께 말씀하세요. (선생님 화면에 자동으로 표시됩니다)`; }
   if (String(all[sid].pin) !== String(pin || "")) { await wait(800); return "비밀번호가 맞지 않습니다."; }
   return null;
 }
 
 export default async (req) => {
-  const store = getStore("drafts");
+  const store = getStore({ name: "drafts", consistency: "strong" });
   if (req.method === "GET") {
     const q = new URL(req.url).searchParams;
     const sid = cleanSid(q.get("sid"));

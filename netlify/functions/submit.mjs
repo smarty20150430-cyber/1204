@@ -4,7 +4,7 @@ import { getStore } from "@netlify/blobs";
 
 const reply = (obj, status = 200) =>
   Response.json(obj, { status, headers: { "Cache-Control": "no-store" } });
-const cleanSid = (s) => String(s || "").replace(/\D/g, "").slice(0, 8);
+const cleanSid = (s) => String(s || "").replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0)).replace(/\D/g, "").slice(0, 8);
 
 export default async (req) => {
   if (req.method !== "POST") return reply({ ok: false, error: "POST만 받습니다." }, 405);
@@ -14,8 +14,17 @@ export default async (req) => {
   try { d = JSON.parse(text); } catch { return reply({ ok: false, error: "형식이 올바르지 않습니다." }, 400); }
 
   const sid = cleanSid(d.sid);
-  const pins = (await getStore("pins").get("all", { type: "json" })) || {};
-  if (!sid || !pins[sid]) return reply({ ok: false, error: "등록되지 않은 학번입니다. 선생님께 비밀번호를 받으세요." }, 403);
+  const pins = (await getStore({ name: "pins", consistency: "strong" }).get("all", { type: "json" })) || {};
+  if (!sid) return reply({ ok: false, error: "학번을 입력하세요." }, 400);
+  if (!pins[sid]) {
+    try {
+      const m = getStore({ name: "misses", consistency: "strong" });
+      const r = (await m.get(sid, { type: "json" })) || { sid, count: 0 };
+      r.count++; r.last = new Date().toISOString(); r.name = String(d.name || "").slice(0, 30);
+      await m.setJSON(sid, r);
+    } catch {}
+    return reply({ ok: false, error: `학번 ${sid}은(는) 아직 비밀번호가 없습니다. 선생님께 말씀하세요. (선생님 화면에 자동으로 표시됩니다)` }, 403);
+  }
   if (String(pins[sid].pin) !== String(d.pin || "")) {
     await new Promise((r) => setTimeout(r, 800));
     return reply({ ok: false, error: "비밀번호가 맞지 않습니다." }, 403);
@@ -27,7 +36,7 @@ export default async (req) => {
 
   const time = new Date().toISOString();
   const key = `${time}_${crypto.randomUUID().slice(0, 8)}`;
-  await getStore("results").setJSON(key, {
+  await getStore({ name: "results", consistency: "strong" }).setJSON(key, {
     time, student, sid,
     unit: String(d.unit || ""),
     page: String(d.page?.title || ""),

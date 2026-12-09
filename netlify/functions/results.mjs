@@ -11,7 +11,7 @@ export default async (req) => {
   const key = new URL(req.url).searchParams.get("key") || "";
   if (key !== adminKey) return reply({ ok: false, error: "관리자 키가 맞지 않습니다." }, 401);
 
-  const store = getStore("results");
+  const store = getStore({ name: "results", consistency: "strong" });
   const { blobs } = await store.list();
   const rows = [];
   for (let i = 0; i < blobs.length; i += 50) {           // 50건씩 나눠 읽기
