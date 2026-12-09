@@ -46,15 +46,9 @@ export default async (req) => {
     } catch {}
     return reply({ ok: false, error: `학번 ${sid}은(는) 아직 비밀번호가 없습니다. 선생님께 말씀하세요. (선생님 화면에 자동으로 표시됩니다)` }, 403);
   }
-  const lk = "pin_" + sid;
-  const lm = await lockedMin(lk);
-  if (lm) return reply({ ok: false, error: `비밀번호를 5번 이상 틀려서 잠겼습니다. ${lm}분 뒤에 다시 시도하세요.` }, 429);
   if (String(pins[sid].pin) !== String(d.pin || "")) {
-    const f = await noteFail(lk);
-    await new Promise((r) => setTimeout(r, 500));
-    return reply({ ok: false, error: f.locked ? "비밀번호를 5번 틀려서 5분 동안 잠겼습니다." : `비밀번호가 맞지 않습니다. (남은 기회 ${f.left}번)` }, f.locked ? 429 : 403);
+    return reply({ ok: false, error: "비밀번호가 맞지 않습니다. 선생님께 받은 숫자 3자리를 확인하세요." }, 403);
   }
-  await clearFail(lk);
   delete d.pin;
   const name = String(d.name || pins[sid].name || "").trim().slice(0, 30);
   const student = (sid + " " + name).trim();

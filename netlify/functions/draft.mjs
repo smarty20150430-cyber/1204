@@ -42,15 +42,7 @@ async function check(sid, pin) {
   if (!sid) return "학번을 입력하세요.";
   const all = (await getStore({ name: "pins", consistency: "strong" }).get("all", { type: "json" })) || {};
   if (!all[sid]) { await noteMiss(sid); return `학번 ${sid}은(는) 아직 비밀번호가 없습니다. 선생님께 말씀하세요. (선생님 화면에 자동으로 표시됩니다)`; }
-  const k = "pin_" + sid;
-  const m = await lockedMin(k);
-  if (m) return `비밀번호를 5번 이상 틀려서 잠겼습니다. ${m}분 뒤에 다시 시도하세요.`;
-  if (String(all[sid].pin) !== String(pin || "")) {
-    const f = await noteFail(k);
-    await wait(500);
-    return f.locked ? "비밀번호를 5번 틀려서 5분 동안 잠겼습니다." : `비밀번호가 맞지 않습니다. (남은 기회 ${f.left}번)`;
-  }
-  await clearFail(k);
+  if (String(all[sid].pin) !== String(pin || "")) return "비밀번호가 맞지 않습니다. 선생님께 받은 숫자 3자리를 확인하세요.";
   return null;
 }
 
