@@ -56,6 +56,7 @@ main{max-width:980px;margin:0 auto;padding:26px max(4vw,16px) 70px}
 .blank .bl *{visibility:hidden}
 .blank .bl.show{color:inherit;background:var(--hiT)}.blank .bl.show *{visibility:visible}
 .list{display:grid;gap:16px}
+.admframe{display:block;width:100%;height:calc(100vh - 230px);min-height:560px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
 .note h3{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}.secb{margin-left:auto;display:inline-flex;gap:6px}.secb button{font:500 13px "Noto Sans KR",sans-serif;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;min-height:32px;cursor:pointer}.secb button:hover{border-color:var(--blue)}.secb button:disabled{opacity:.55;cursor:not-allowed}.note h3.sc .secb button{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.5);color:#fff}
 input.fill.ok{border-bottom-color:var(--ok);background:light-dark(#d9f3e5,#16402b)}input.fill.rv{border-bottom-color:var(--warn,#a8670a);background:light-dark(#fff0d6,#3d2c0b)}input.fill.need{outline:2px dashed var(--bad);outline-offset:1px}
 .ansv{display:inline-block;font-style:normal;font-size:.92em;margin:0 4px;padding:0 6px;border-radius:5px;background:light-dark(#fff0d6,#3d2c0b);color:light-dark(#7a4b05,#f2c27a)}.ansv::before{content:'정답 ';font-size:11px;opacity:.75}.warnmsg{color:var(--bad);font-weight:700}
@@ -126,6 +127,7 @@ input.fill{font:inherit;font-size:15px;max-width:100%;padding:2px 8px;margin:2px
  <nav>
   <div class="grp"><span>명제</span><a href="#p1">명제와 조건</a><a href="#p2">명제 사이의 관계</a><a href="#p3">증명과 절대부등식</a><a href="#pm" class="fin">스스로 마무리하기</a></div>
   <div class="grp"><span>함수</span><a href="#f1">함수의 뜻과 그래프</a><a href="#f2">합성함수</a><a href="#f3">역함수</a><a href="#f4">유리함수</a><a href="#f5">무리함수</a><a href="#fm" class="fin">스스로 마무리하기</a></div>
+  <div class="grp"><span>교사</span><a href="#admin" class="fin">교사용 관리</a></div>
  </nav>
 </div></header>
 <main id="app"></main>
@@ -715,7 +717,8 @@ function exportBox(c){const s=document.createElement('section');s.className='exp
  s.querySelector('#jclr').onclick=()=>{if(s.dataset.sure!=='1'){s.dataset.sure='1';m.className='fb no';m.textContent='한 번 더 누르면 이 기기에 있는 이 단원의 빈칸 답과 연습 기록이 지워집니다. (임시 저장한 내용은 그대로)';return}delete WS[c];delete LOG[c];persist();s.dataset.sure='';view()};
  return s}
 
-function view(){const id=(location.hash||'#p1').slice(1);const c=CH[id]?id:'p1',ch=CH[c];
+function view(){const id=(location.hash||'#p1').slice(1);
+ if(id==='admin'){document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#admin'));app.innerHTML=`<div class="chead"><div><h2>교사용 관리</h2><p>관리자 키를 입력해야 학생 제출 결과와 비밀번호를 볼 수 있습니다. 학생에게는 관리자 키를 알려 주지 마세요.</p></div><a class="btn" href="admin.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">새 창으로 열기 ↗</a></div><iframe class="admframe" src="admin.html" title="교사용 관리"></iframe>`;window.scrollTo(0,0);return}const c=CH[id]?id:'p1',ch=CH[c];
  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+c));
  let tab=ch.fin?'ex':(view.tab&&view.tab[c])||'note';
  app.innerHTML=`<div class="chead"><div><h2>${ch.t}</h2><p>${ch.d}</p></div>${ch.fin?'':`<div class="tabs" role="tablist"><button data-t="note" class="${tab==='note'?'on':''}">내용 정리</button><button data-t="ex" class="${tab==='ex'?'on':''}">예제 반복 연습</button></div>`}</div><div id="body"></div>`;
